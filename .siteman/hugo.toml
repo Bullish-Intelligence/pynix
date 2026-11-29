@@ -1,0 +1,101 @@
+baseURL = "https://example.com/"
+locale = "en-us"
+title = "pynix"
+
+contentDir = "content"
+assetDir = "assets"
+staticDir = ["static"]
+layoutDir = "layouts"
+archetypeDir = "archetypes"
+themesDir = "themes"
+resourceDir = "resources"
+publishDir = "public"
+theme = ["siteman-default"]
+
+[params]
+  description = "Build typed Python definitions for NixOS, Home Manager, and flake-parts."
+
+[markup.highlight]
+  noClasses = false
+
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3
+
+[params.siteman]
+  layout = "docs"
+  sidebar_home = "Home"
+  root_title = "Overview"
+  docs_label = "Documentation"
+
+[params.siteman.hero]
+  eyebrow = "Typed Python for Nix"
+  title = "Describe Nix values in Python."
+  lede = "Use typed models, generated option classes, and references to build Nix definitions."
+
+  [[params.siteman.hero.actions]]
+    text = "Quickstart"
+    href = "getting-started/quickstart/"
+    style = "primary"
+
+  [[params.siteman.hero.actions]]
+    text = "Core concepts"
+    href = "concepts/"
+    style = "secondary"
+
+[params.siteman.colors.light]
+  bg = "#ffffff"
+  fg = "#202724"
+  muted = "#53615b"
+  accent = "#126b66"
+  border = "#d7e0dc"
+  surface = "#f3f7f5"
+  code_bg = "#f3f7f5"
+  tag_bg = "#e1efeb"
+  accent_contrast = "#ffffff"
+  code_comment = "#53615b"
+  code_keyword = "#8a3b68"
+  code_string = "#286b36"
+  code_function = "#126b66"
+  code_number = "#9a4d00"
+
+[params.siteman.colors.dark]
+  bg = "#10181a"
+  fg = "#e6eeea"
+  muted = "#aabbb3"
+  accent = "#70d4c5"
+  border = "#344541"
+  surface = "#182322"
+  code_bg = "#182322"
+  tag_bg = "#203b37"
+  accent_contrast = "#10181a"
+  code_comment = "#aabbb3"
+  code_keyword = "#ef9cc7"
+  code_string = "#9be49f"
+  code_function = "#70d4c5"
+  code_number = "#f4bb79"
+
+[[menus.main]]
+  name = "Getting started"
+  pageRef = "/getting-started"
+  weight = 1
+
+[[menus.main]]
+  name = "Concepts"
+  pageRef = "/concepts"
+  weight = 2
+
+[[menus.main]]
+  name = "Guides"
+  pageRef = "/guides"
+  weight = 3
+
+[[menus.main]]
+  name = "Reference"
+  pageRef = "/reference"
+  weight = 4
+
+[[menus.main]]
+  name = "Development"
+  pageRef = "/development"
+  weight = 5
