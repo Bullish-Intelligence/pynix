@@ -13,6 +13,9 @@ from .layer import EXIT_STOPPED, Plan
 from .session import Fail, Session
 
 NIX_STORE_HASH = re.compile(r"/nix/store/[0-9a-z]{32}-")
+ANSI_CODE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+UNITS_LINE = re.compile(r"^(stopping|restarting|starting|reloading) the following units:\s*(.+?)\s*$", re.MULTILINE)
+DIFF_LINES = 10  # the most lines of `nix store diff-closures` that the report prints
 MODE_SYMLINK = "120000"
 MODE_GITLINK = "160000"
 RESTORE_BATCH = 200  # paths per `git update-index` call
@@ -224,8 +227,10 @@ def switch_and_check(session: Session, plan: Plan) -> str | None:
         session.say(plan.notice)
     for command in plan.reset:
         session.run(command)  # an old failed unit must not fail the new state; the result does not matter
+    session.switch_out = ""
     for command in plan.activate:
         result = session.run(command)
+        session.switch_out += result.out + "\n"
         if result.code != 0:
             return session.word("step_failed", code=result.code)
     session.say(session.word("watching", settle=session.layer.settle))
@@ -239,6 +244,36 @@ def switch_and_check(session: Session, plan: Plan) -> str | None:
         if result.code != 0:
             return session.word("step_failed", code=result.code)
     return None
+
+
+def parse_units(output: str) -> str:
+    """Summarize the unit lines of switch-to-configuration, for example `restarting a, b; starting c`."""
+    parts = [f"{action} {names}" for action, names in UNITS_LINE.findall(ANSI_CODE.sub("", output))]
+    return "; ".join(parts)
+
+
+def report(session: Session, plan: Plan, built: str) -> None:
+    """Say what a successful switch changed: the closure diff and the units that the switch touched.
+
+    A failure of the diff never fails the apply: the report says one short line instead.
+    """
+    if plan.before is not None:
+        if plan.before == built:
+            session.say(session.word("system_same"))
+        else:
+            diff = session.run(["nix", "store", "diff-closures", plan.before, built])
+            if diff.code != 0:
+                session.say(session.word("diff_failed"))
+            else:
+                session.say(session.word("system_changed"))
+                lines = [line.rstrip() for line in plain(ANSI_CODE.sub("", diff.out)).splitlines() if line.strip()]
+                for line in lines[:DIFF_LINES]:
+                    session.say("  " + line)
+                if len(lines) > DIFF_LINES:
+                    session.say(f"  ... and {len(lines) - DIFF_LINES} more")
+    units = parse_units(session.switch_out)
+    if units:
+        session.say(session.word("units_line", summary=units))
 
 
 def roll_back(session: Session, plan: Plan) -> str:

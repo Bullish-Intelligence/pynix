@@ -83,6 +83,7 @@ def test_a_clean_apply_prints_plain_lines_only(s: Setup) -> None:
         "Basix needs your password to change the machine",
         "checking the units for 8 s",
         "applied: the system runs, and its units are healthy",
+        "system: changed",
         "saved: system.py",
     ]
     assert_plain(s.lines)

@@ -56,6 +56,7 @@ class Session:
         self.log_path = self.state / "last.log"
         self._log: TextIO | None = None
         self.identity_known = True
+        self.switch_out = ""  # the output of the activate commands of the last switch
 
     def try_lock(self) -> TextIO | None:
         """Take the lock of the repository: one run at a time. Return the open handle, or None when another run holds it."""

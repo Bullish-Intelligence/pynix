@@ -23,7 +23,7 @@ def test_undo_with_a_dirty_tree_drops_the_edit_and_commits_nothing(s: Setup) -> 
     assert s.runner.words("git restore --source=HEAD --staged --worktree :/")
     assert s.git.commits == []
     assert s.lines[0] == "undo: dropped the edit that basix did not apply (a copy stays in the workspace history)"
-    assert s.lines[-1] == "nothing to change"
+    assert s.lines[-1] == "files: no changes to save"
 
 
 def test_undo_with_a_clean_tree_restores_the_files_of_the_save_before(s: Setup) -> None:

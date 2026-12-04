@@ -47,6 +47,7 @@ class Plan:
     finish: Sequence[Command] = ()
     restore: Callable[[], Sequence[Command]] = _no_steps  # empty: there is no earlier state to return to
     notice: str | None = None  # a line to print before the first command (for example why sudo asks)
+    before: str | None = None  # the store path of the running state before the switch; None: print no diff
 
 
 @dataclass(frozen=True)
@@ -84,7 +85,12 @@ class Words:
         "A file changed while {name} switched the {noun}. The running {noun} matches the files from before "
         "that change. Nothing was saved. Run {name} apply again."
     )
-    nothing: str = "nothing to change"
+    nothing: str = "nothing to change"  # only for an apply that changed nothing at all (no switch, no files)
+    no_files: str = "files: no changes to save"
+    system_changed: str = "{noun}: changed"
+    system_same: str = "{noun}: same as before"
+    units_line: str = "units: {summary}"
+    diff_failed: str = "{noun}: could not list what changed"
     files_only: str = "the {noun} is the same; only files changed"
     watching: str = "checking the units for {settle:g} s"
     applied: str = "applied: the {noun} runs, and its units are healthy"

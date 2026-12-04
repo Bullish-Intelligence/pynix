@@ -103,13 +103,13 @@ class Engine:
         if plan.unchanged:
             session.say(session.word("files_only"))
         else:
-            self._switch(session, plan, on_fail)
+            self._switch(session, plan, built, on_fail)
 
         if steps.stage(session) != tree:
             raise Fail(session.word("changed_switch"), EXIT_CHANGED)
         names = steps.staged_names(session)
         if not names:
-            session.say(session.word("nothing"))
+            session.say(session.word("no_files"))
             return 0
         if message:
             steps.commit(session, message, session.word("undone"))
@@ -130,10 +130,11 @@ class Engine:
         for line in lines:
             session.say(line)
 
-    def _switch(self, session: Session, plan: Plan, on_fail: str) -> None:
+    def _switch(self, session: Session, plan: Plan, built: str, on_fail: str) -> None:
         reason = steps.switch_and_check(session, plan)
         if reason is None:
             session.say(session.word("applied"))
+            steps.report(session, plan, built)
             return
         session.say(session.word("problem", reason=reason))
         if on_fail == "keep":

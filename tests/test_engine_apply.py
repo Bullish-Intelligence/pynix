@@ -109,13 +109,13 @@ def test_switch_and_check_run_when_only_the_boot_default_differs(s: Setup) -> No
     s.git.staged = []
     assert s.engine().apply() == 0
     assert s.trace() == ["build", "reset", "test", "health", "profile", "boot"]
-    assert s.lines[-1] == "nothing to change"
+    assert s.lines[-1] == "files: no changes to save"
 
 
 def test_nothing_to_commit_after_a_switch(s: Setup) -> None:
     s.git.staged = []
     assert s.engine().apply() == 0
-    assert s.lines[-1] == "nothing to change"
+    assert s.lines[-1] == "files: no changes to save"
     assert s.git.commits == []
 
 

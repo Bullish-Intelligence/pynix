@@ -41,6 +41,7 @@ def basix_plan(world: World, built: str) -> Plan:
         finish=[[SUDO, "nix-env", "-p", "/nix/var/nix/profiles/system", "--set", built], [SUDO, switch, "boot"]],
         restore=lambda: [[SUDO, old, "test"]],
         notice="Basix needs your password to change the machine",
+        before=world.running,
     )
 
 
@@ -52,6 +53,7 @@ def minix_plan(world: World, built: str) -> Plan:
         reset=[["systemctl", "--user", "reset-failed"]],
         activate=[[f"{built}/activate"]],
         restore=lambda: old,
+        before=world.running or None,
     )
 
 
